@@ -64,6 +64,10 @@ input:focus,button:focus,a:focus{outline:3px solid var(--gold);outline-offset:2p
 @keyframes sp{to{transform:rotate(360deg)}}
 .tix img{width:100%;border-radius:14px;display:block;box-shadow:0 10px 28px rgba(0,0,0,.25);margin-top:14px}
 .mine a{display:block;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:8px}
+.stepper button{width:52px;height:52px;border-radius:12px;border:0;background:var(--green);color:#fff;font:700 28px/1 "DM Sans",sans-serif;cursor:pointer}
+.stepper button:disabled{opacity:.35}.stepper b{font:400 34px "DM Serif Display",Georgia,serif}.stepper small{color:var(--mute);font-size:15px}
+.nmi{margin-top:8px}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 16px 40px}
 </style>
 </head>
@@ -90,12 +94,20 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 16px 40px
     <button type="button" class="opt" data-v="HG" aria-pressed="false"><strong>The Hangover</strong><small>9:30 – 11:00 PM · 18+, ID at the door</small></button>
    </div>
    <h2 style="margin-top:20px">How many?</h2>
-   <div class="shows" id="qtySeg">
-    <button type="button" class="opt g" data-v="1" aria-pressed="true"><strong>1 ticket</strong><small>5,000 RWF</small></button>
-    <button type="button" class="opt g" data-v="4" aria-pressed="false"><strong>Squad of 4</strong><small>18,000 RWF · save 2,000</small></button>
+   <div class="shows" id="kindSeg">
+    <button type="button" class="opt g" data-v="single" aria-pressed="true"><strong>Tickets</strong><small>5,000 RWF each</small></button>
+    <button type="button" class="opt g" data-v="squad" aria-pressed="false"><strong>Squad of 4</strong><small>18,000 RWF for 4 · save 2,000</small></button>
    </div>
-   <label for="nm">Your name</label><input id="nm" autocomplete="name" maxlength="60" placeholder="Name for the ticket">
-   <label for="ph">Your MoMo number</label><input id="ph" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="07…">
+   <div class="stepper" id="qtyBox"><button type="button" id="minus" aria-label="One ticket fewer">&minus;</button><span><b id="qtyN">1</b> <small id="qtyW">ticket</small></span><button type="button" id="plus" aria-label="One ticket more">+</button></div>
+   <div id="nmBox"><label for="nm">Your name</label><input id="nm" autocomplete="name" maxlength="60" placeholder="Name for the ticket"></div>
+   <div id="namesBox" hidden>
+    <label for="n1">Names on the 4 tickets</label>
+    <input id="n1" class="nmi" autocomplete="name" maxlength="60" placeholder="Ticket 1: your name">
+    <input id="n2" class="nmi" maxlength="60" placeholder="Ticket 2: friend's name">
+    <input id="n3" class="nmi" maxlength="60" placeholder="Ticket 3: friend's name">
+    <input id="n4" class="nmi" maxlength="60" placeholder="Ticket 4: friend's name">
+   </div>
+   <label for="ph" id="phL">Your MoMo number</label><input id="ph" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="07…">
    <div class="total"><span>Total</span><b id="tot">5,000 RWF</b></div>
    <button class="btn" id="next">Continue to payment</button>
    <p class="err" id="e1"></p>
@@ -110,7 +122,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 16px 40px
     <li>Pay <b id="amt">5,000 RWF</b> to MoMo Pay code<span class="big" id="code">2395667</span>The name shown should be <b>Loic</b>.
      <a class="btn" id="dialBtn" href="#">Dial to pay</a>
      <button class="btn alt" type="button" id="copyCode">Copy the code</button>
-     <p class="note" style="color:#d8e6dc">Or dial <span class="dial" id="dialTxt"></span> and enter the amount.</p></li>
+     <p class="note" style="color:#d8e6dc">Or dial <span class="dial" id="dialTxt"></span> then enter your MoMo PIN.</p></li>
     <li>Wait for the MoMo text confirming your payment.</li>
     <li>Type the transaction ID from that text below.</li>
    </ol>
@@ -128,6 +140,8 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 16px 40px
  <section id="s3" hidden>
   <div class="card wait" id="waitBox"><div class="spin"></div><h2>Checking your payment</h2>
    <p>You can close this page. Come back to this same link any time to see your ticket.</p>
+   <a class="btn g" id="waBtn" href="https://wa.me/250791744068" target="_blank" rel="noopener">Message us on WhatsApp</a>
+   <p class="note">Send us that message so we have your WhatsApp. Once your payment is confirmed, we'll send your ticket there too.</p>
    <button class="btn alt" type="button" id="copyLink">Copy my ticket link</button>
    <p class="note" id="waitInfo"></p></div>
   <div class="card" id="rejBox" hidden><h2>We couldn't confirm that payment</h2>
@@ -372,29 +386,48 @@ var logo = new Image(); logo.src = "logo.png";
     c.textAlign = "left";
   };
 
-var st = { show: "HA", qty: 1 };
-var amount = function () { return st.qty === 4 ? 18000 : 5000; };
-function seg(id, key, num) {
+var st = { show: "HA", kind: "single", n: 1 };
+var qty = function () { return st.kind === "squad" ? 4 : st.n; };
+var amount = function () { return st.kind === "squad" ? 18000 : st.n * 5000; };
+function upd() {
+  var sq = st.kind === "squad";
+  $("#qtyBox").hidden = sq; $("#namesBox").hidden = !sq; $("#nmBox").hidden = sq;
+  $("#phL").textContent = sq ? "MoMo number that will pay" : "Your MoMo number";
+  $("#qtyN").textContent = st.n; $("#qtyW").textContent = st.n === 1 ? "ticket" : "tickets";
+  $("#minus").disabled = st.n <= 1; $("#plus").disabled = st.n >= 20;
+  $("#tot").textContent = fmt(amount()) + (qty() > 1 ? " \u00b7 " + qty() + " tickets" : "");
+}
+function seg(id, key) {
   $(id).addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    st[key] = num ? +b.getAttribute("data-v") : b.getAttribute("data-v");
+    st[key] = b.getAttribute("data-v");
     var kids = $(id).children; for (var i = 0; i < kids.length; i++) kids[i].setAttribute("aria-pressed", kids[i] === b);
-    $("#tot").textContent = fmt(amount());
+    upd();
   });
 }
-seg("#showSeg", "show"); seg("#qtySeg", "qty", true);
+seg("#showSeg", "show"); seg("#kindSeg", "kind");
+$("#minus").addEventListener("click", function () { if (st.n > 1) { st.n--; upd(); } });
+$("#plus").addEventListener("click", function () { if (st.n < 20) { st.n++; upd(); } });
+upd();
 function show(n) { ["#s1", "#s2", "#s3"].forEach(function (s, i) { $(s).hidden = i !== n; }); window.scrollTo(0, 0); }
-var dialStr = "*182*8*1*" + MOMO + "#";
-$("#dialTxt").textContent = dialStr;
-$("#dialBtn").href = "tel:" + dialStr.replace(/#/g, "%23");
+function setDial() {
+  var d = "*182*8*1*" + MOMO + "*" + amount() + "#";
+  $("#dialTxt").textContent = d;
+  $("#dialBtn").href = "tel:" + d.replace(/#/g, "%23");
+}
 function copy(txt, btn, done) { var ok = function () { btn.textContent = done; }; try { navigator.clipboard.writeText(txt).then(ok, function () { btn.textContent = txt; }); } catch (e) { btn.textContent = txt; } }
 $("#copyCode").addEventListener("click", function () { copy(MOMO, $("#copyCode"), "Code copied"); });
 
+function names() { return ["#n1", "#n2", "#n3", "#n4"].map(function (k) { return $(k).value.trim().slice(0, 60); }); }
+function payer() { return st.kind === "squad" ? names()[0] : $("#nm").value.trim().slice(0, 60); }
 $("#next").addEventListener("click", function () {
-  var nm = $("#nm").value.trim(), ph = $("#ph").value.replace(/[^\d+]/g, "");
-  if (nm.length < 2) { $("#e1").textContent = "Please type your name."; $("#nm").focus(); return; }
+  var ph = $("#ph").value.replace(/[^\d+]/g, "");
+  if (st.kind === "squad") {
+    var ns = names();
+    for (var i = 0; i < 4; i++) if (ns[i].length < 2) { $("#e1").textContent = "Please type all 4 names."; $(["#n1", "#n2", "#n3", "#n4"][i]).focus(); return; }
+  } else if (payer().length < 2) { $("#e1").textContent = "Please type your name."; $("#nm").focus(); return; }
   if (ph.replace(/\D/g, "").length < 9) { $("#e1").textContent = "Please type your MoMo number."; $("#ph").focus(); return; }
-  $("#e1").textContent = ""; $("#amt").textContent = fmt(amount()); show(1);
+  $("#e1").textContent = ""; $("#amt").textContent = fmt(amount()); setDial(); show(1);
 });
 $("#back").addEventListener("click", function () { show(0); });
 
@@ -415,7 +448,7 @@ $("#send").addEventListener("click", function () {
   if (tx.length < 6) { $("#e2").textContent = "Please type the transaction ID from your MoMo text."; $("#tx").focus(); return; }
   if (!db) return;
   var id = rid(), btn = $("#send");
-  var doc = { show: st.show, qty: st.qty, amount: amount(), name: $("#nm").value.trim().slice(0, 60), phone: $("#ph").value.replace(/[^\d+]/g, "").slice(0, 16), txid: tx.slice(0, 40), status: "pending", created: firebase.firestore.FieldValue.serverTimestamp() };
+  var doc = { kind: st.kind, show: st.show, qty: qty(), amount: amount(), name: payer(), names: st.kind === "squad" ? names() : [], phone: $("#ph").value.replace(/[^\d+]/g, "").slice(0, 16), txid: tx.slice(0, 40), status: "pending", created: firebase.firestore.FieldValue.serverTimestamp() };
   btn.disabled = true; btn.textContent = "Sending\u2026"; $("#e2").textContent = "";
   db.collection("orders").doc(id).set(doc).then(function () {
     remember({ id: id, show: doc.show, qty: doc.qty, name: doc.name });
@@ -435,7 +468,11 @@ function watch(id) {
     var o = s.data(); current = o;
     if (o.status === "approved" && o.tickets && o.tickets.length) showTickets(o);
     else if (o.status === "rejected") { $("#waitBox").hidden = true; $("#rejBox").hidden = false; }
-    else $("#waitInfo").textContent = "Order for " + o.name + ": " + o.qty + " \u00d7 " + SHOWS[o.show].name + ", " + fmt(o.amount) + ". Transaction ID " + o.txid + ".";
+    else {
+      var msg = "Hi Live with Passion! I just paid " + fmt(o.amount) + " for " + o.qty + " \u00d7 " + SHOWS[o.show].name + " (Rooftop Movie Night, 22 Dec). Name: " + o.name + ". MoMo transaction ID: " + o.txid + ". My ticket link: " + location.href;
+      $("#waBtn").href = "https://wa.me/250791744068?text=" + encodeURIComponent(msg);
+      $("#waitInfo").textContent = "Order for " + o.name + ": " + o.qty + " \u00d7 " + SHOWS[o.show].name + ", " + fmt(o.amount) + ". Transaction ID " + o.txid + ".";
+    }
   }, function () { $("#waitInfo").textContent = "Connection problem. Keep this page open; it will update when you're back online."; });
 }
 var pdfBlob = null;
