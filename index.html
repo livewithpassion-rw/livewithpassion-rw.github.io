@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live with Passion · Tickets</title>
+<meta name="description" content="Live with Passion events. Rooftop Movie Night at Sirocco y Sol, Tuesday 22 December. Buy your ticket and pay with MoMo.">
+<meta name="theme-color" content="#a8191f">
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Caveat+Brush&family=Courier+Prime:wght@400;700&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#a8191f;--green:#174a32;--gold:#f2c230;--cream:#f6eddc;--ink:#1c1512;--mute:#6b5f55;--line:#e2d6c2;--bg:#f6efe2}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:hidden}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:760px;margin:0 auto}
+[hidden]{display:none!important}
+header{background:var(--red);color:var(--cream);position:relative;padding-top:26px;padding-bottom:34px}
+header:before,header:after{content:"";position:absolute;left:0;right:0;height:8px;background:repeating-linear-gradient(90deg,var(--green) 0 34px,var(--gold) 34px 46px)}
+header:before{top:0}header:after{bottom:0}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.brand b{font:400 30px/1 "Caveat Brush",cursive;color:var(--gold)}
+.brand span{font-size:13px;opacity:.85;display:block}
+h1{font:400 clamp(40px,9vw,64px)/1 "DM Serif Display",Georgia,serif;margin:0}
+.lede{font:400 20px/1.35 "DM Serif Display",Georgia,serif;margin:10px 0 0;opacity:.95}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:15px}
+.meta div b{display:block;font-size:12px;color:var(--gold);font-weight:700}
+main{padding-top:22px;padding-bottom:60px}
+.card{background:#fffaf0;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+h2{font:400 26px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 12px}
+.shows{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:14px;cursor:pointer;font:inherit;min-height:44px}
+.opt strong{display:block;font:400 22px/1.1 "DM Serif Display",Georgia,serif}
+.opt small{display:block;color:var(--mute);margin-top:4px;font-size:14px}
+.opt[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}
+.opt[aria-pressed=true] small{color:#f6dcdc}
+.opt.g[aria-pressed=true]{border-color:var(--green);background:var(--green)}
+@media(max-width:420px){.shows{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input{width:100%;min-height:48px;font:16px "DM Sans",sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+input:focus,button:focus,a:focus{outline:3px solid var(--gold);outline-offset:2px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--red);color:#fff;font:700 17px "DM Sans",sans-serif;cursor:pointer;text-decoration:none;margin-top:18px;padding:0 16px;text-align:center}
+.btn.g{background:var(--green)}.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.55}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
+.total b{font:400 30px "DM Serif Display",Georgia,serif}
+.err{color:var(--red);font-weight:600;font-size:14px;margin:10px 0 0}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.pay{background:var(--green);color:var(--cream);border-radius:18px;padding:22px;margin-bottom:16px}
+.pay h2{color:#fff}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 16px 42px}
+.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--ink);font-weight:700;display:flex;align-items:center;justify-content:center}
+.big{font:700 30px/1.1 "Courier Prime",monospace;letter-spacing:.04em;color:#fff;display:block;margin:4px 0}
+.dial{font:700 20px "Courier Prime",monospace;color:var(--gold);word-break:break-all}
+.pay .btn{background:var(--gold);color:var(--ink);margin-top:8px;min-height:48px}
+.pay .btn.alt{background:transparent;color:var(--cream);border-color:rgba(246,237,220,.5)}
+.wait{text-align:center;padding:30px 20px}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--red);margin:0 auto 16px}
+@media(prefers-reduced-motion:no-preference){.spin{animation:sp 1s linear infinite}}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tix img{width:100%;border-radius:14px;display:block;box-shadow:0 10px 28px rgba(0,0,0,.25);margin-top:14px}
+.mine a{display:block;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 16px 40px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <div class="brand"><img src="logo.png" alt="" width="46" height="46" style="border-radius:50%;background:var(--cream)"><div><b>Live with Passion</b><span>presents</span></div></div>
+ <h1>Rooftop Movie Night</h1>
+ <p class="lede">A Christmas double feature on the rooftop.</p>
+ <div class="meta">
+  <div><b>When</b>Tuesday 22 December</div>
+  <div><b>Where</b>Sirocco y Sol Rooftop, Amani Hotel Building, 4th Floor, KG 17 Ave</div>
+  <div><b>Price</b>5,000 RWF · 4 for 18,000</div>
+ </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+ <p class="card err" id="boot" hidden></p>
+
+ <section id="s1">
+  <div class="card">
+   <h2>Pick your show</h2>
+   <div class="shows" id="showSeg">
+    <button type="button" class="opt" data-v="HA" aria-pressed="true"><strong>Home Alone</strong><small>7:00 – 9:00 PM · family-friendly</small></button>
+    <button type="button" class="opt" data-v="HG" aria-pressed="false"><strong>The Hangover</strong><small>9:30 – 11:00 PM · 18+, ID at the door</small></button>
+   </div>
+   <h2 style="margin-top:20px">How many?</h2>
+   <div class="shows" id="qtySeg">
+    <button type="button" class="opt g" data-v="1" aria-pressed="true"><strong>1 ticket</strong><small>5,000 RWF</small></button>
+    <button type="button" class="opt g" data-v="4" aria-pressed="false"><strong>Squad of 4</strong><small>18,000 RWF · save 2,000</small></button>
+   </div>
+   <label for="nm">Your name</label><input id="nm" autocomplete="name" maxlength="60" placeholder="Name for the ticket">
+   <label for="ph">Your MoMo number</label><input id="ph" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="07…">
+   <div class="total"><span>Total</span><b id="tot">5,000 RWF</b></div>
+   <button class="btn" id="next">Continue to payment</button>
+   <p class="err" id="e1"></p>
+  </div>
+  <div class="card mine" id="mine" hidden><h2>Your tickets on this phone</h2><div id="mineList"></div></div>
+ </section>
+
+ <section id="s2" hidden>
+  <div class="pay">
+   <h2>Pay with MoMo</h2>
+   <ol class="steps">
+    <li>Pay <b id="amt">5,000 RWF</b> to MoMo Pay code<span class="big" id="code">2395667</span>The name shown should be <b>Loic</b>.
+     <a class="btn" id="dialBtn" href="#">Dial to pay</a>
+     <button class="btn alt" type="button" id="copyCode">Copy the code</button>
+     <p class="note" style="color:#d8e6dc">Or dial <span class="dial" id="dialTxt"></span> and enter the amount.</p></li>
+    <li>Wait for the MoMo text confirming your payment.</li>
+    <li>Type the transaction ID from that text below.</li>
+   </ol>
+  </div>
+  <div class="card">
+   <label for="tx" style="margin-top:0">Transaction ID from your MoMo text</label>
+   <input id="tx" autocomplete="off" inputmode="numeric" maxlength="40" placeholder="e.g. 12345678901">
+   <button class="btn" id="send">I've paid, get my ticket</button>
+   <button class="btn alt" id="back" type="button">Back</button>
+   <p class="err" id="e2"></p>
+   <p class="note">We check every payment by hand, usually within a few minutes. Your ticket appears on this page once it's confirmed.</p>
+  </div>
+ </section>
+
+ <section id="s3" hidden>
+  <div class="card wait" id="waitBox"><div class="spin"></div><h2>Checking your payment</h2>
+   <p>You can close this page. Come back to this same link any time to see your ticket.</p>
+   <button class="btn alt" type="button" id="copyLink">Copy my ticket link</button>
+   <p class="note" id="waitInfo"></p></div>
+  <div class="card" id="rejBox" hidden><h2>We couldn't confirm that payment</h2>
+   <p>We didn't find a payment with that transaction ID. If you did pay, message us on WhatsApp at <b>+250 791 744 068</b> with a screenshot of your MoMo text.</p>
+   <a class="btn" href="https://wa.me/250791744068">Message us on WhatsApp</a>
+   <button class="btn alt" type="button" id="again">Start a new order</button></div>
+  <div class="card tix" id="okBox" hidden><h2>You're in!</h2>
+   <p>Show the QR at the door. Each ticket works once, so don't share it.</p>
+   <button class="btn g" type="button" id="savePdf">Save my ticket (PDF)</button>
+   <p class="note" id="saveNote">On iPhone you can also press and hold a ticket to save it to Photos.</p>
+   <div id="tixImgs"></div>
+   <button class="btn alt" type="button" id="again2">Buy more tickets</button></div>
+ </section>
+</div></main>
+<footer>Live with Passion · Questions? WhatsApp +250 791 744 068</footer>
+
+<script>window.onerror=function(m){var b=document.getElementById('boot');if(b){b.hidden=false;b.textContent='Something went wrong: '+m+'. Please message us on WhatsApp.'}};</script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/firebase-app-compat.js"></script>
+<script src="lib/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+"use strict";
+  if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h2, r) {
+    r = Math.min(r, w / 2, h2 / 2);
+    this.moveTo(x + r, y);
+    this.arcTo(x + w, y, x + w, y + h2, r);
+    this.arcTo(x + w, y + h2, x, y + h2, r);
+    this.arcTo(x, y + h2, x, y, r);
+    this.arcTo(x, y, x + w, y, r);
+    this.closePath();
+  };
+
+var $ = function (s) { return document.querySelector(s); };
+var MOMO = "2395667";
+var SHOWS = {
+  HA: { name: "Home Alone", label: "SHOW 1", time: "7:00 \u2013 9:00 PM", sub: "Family-friendly \u00b7 bring the kids", bg: "#a8191f", accent: "#a8191f", pill: "#1d4d35", pillInk: "#f6eddc" },
+  HG: { name: "The Hangover", label: "SHOW 2 \u00b7 18+", time: "9:30 \u2013 11:00 PM", sub: "18+ \u00b7 ID at the door", bg: "#0f4a30", accent: "#b3202a", pill: "#f2c230", pillInk: "#1c1512" }
+};
+var fmt = function (n) { return Number(n).toLocaleString("en-US") + " RWF"; };
+var logo = new Image(); logo.src = "logo.png";
+  let rr2 = function(c, x, y, w, h2, r) {
+    c.beginPath();
+    c.roundRect(x, y, w, h2, r);
+  }, fit2 = function(c, txt, max, size, font) {
+    let s = size;
+    do {
+      c.font = font.replace("S", s + "px");
+    } while (c.measureText(txt).width > max && (s -= 2) > 16);
+    return s;
+  }, star2 = function(c, x, y, r) {
+    c.save();
+    c.lineWidth = 3;
+    c.lineCap = "round";
+    for (let i = 0; i < 3; i++) {
+      const a = i * Math.PI / 3;
+      c.beginPath();
+      c.moveTo(x - Math.cos(a) * r, y - Math.sin(a) * r);
+      c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+      c.stroke();
+    }
+    c.restore();
+  }, chip2 = function(c, x, y, r, col, edge) {
+    c.save();
+    c.fillStyle = col;
+    c.beginPath();
+    c.arc(x, y, r, 0, 7);
+    c.fill();
+    c.strokeStyle = edge;
+    c.lineWidth = r * 0.22;
+    c.setLineDash([r * 0.32, r * 0.32]);
+    c.beginPath();
+    c.arc(x, y, r * 0.86, 0, 7);
+    c.stroke();
+    c.setLineDash([]);
+    c.lineWidth = 3;
+    c.beginPath();
+    c.arc(x, y, r * 0.52, 0, 7);
+    c.stroke();
+    c.restore();
+  }, draw2 = function(cv, t) {
+    const c = cv.getContext("2d"), S = SHOWS[t.show], W = 1080, H = 1350, cream = "#f6eddc", ink = "#1c1512";
+    c.clearRect(0, 0, W, H);
+    c.fillStyle = S.bg;
+    c.fillRect(0, 0, W, H);
+    const ls = (v) => {
+      if ("letterSpacing" in c) c.letterSpacing = v;
+    };
+    if (t.show === "HA") {
+      for (const y of [0, H - 16]) {
+        c.fillStyle = "#1d4d35";
+        c.fillRect(0, y, W, 16);
+        c.fillStyle = "#f2c230";
+        for (let x = 24; x < W; x += 56) c.fillRect(x, y, 12, 16);
+      }
+      c.strokeStyle = "rgba(246,237,220,.8)";
+      star2(c, 640, 180, 14);
+      star2(c, 760, 150, 9);
+      c.fillStyle = "rgba(246,237,220,.7)";
+      c.beginPath();
+      c.arc(700, 200, 4, 0, 7);
+      c.fill();
+    } else {
+      c.strokeStyle = "#b8a35a";
+      c.lineWidth = 2;
+      rr2(c, 18, 18, W - 36, H - 36, 30);
+      c.stroke();
+    }
+    c.fillStyle = cream;
+    c.beginPath();
+    c.arc(112, 110, 48, 0, 7);
+    c.fill();
+    if (logo.complete && logo.naturalWidth) c.drawImage(logo, 64, 62, 96, 96);
+    c.fillStyle = cream;
+    c.font = '22px "Courier Prime",monospace';
+    ls("5px");
+    c.textAlign = "left";
+    c.fillText("SIROCCO Y SOL", 178, 102);
+    c.fillText("ROOFTOP · KIGALI", 178, 132);
+    c.font = 'bold 21px "Courier Prime",monospace';
+    ls("3px");
+    const pw = c.measureText(S.label).width + 44;
+    c.fillStyle = S.pill;
+    rr2(c, 1016 - pw, 86, pw, 48, 24);
+    c.fill();
+    c.fillStyle = S.pillInk;
+    c.fillText(S.label, 1016 - pw + 22, 118);
+    ls("0px");
+    c.save();
+    c.shadowColor = "rgba(0,0,0,.3)";
+    c.shadowBlur = 36;
+    c.shadowOffsetY = 14;
+    c.fillStyle = cream;
+    rr2(c, 64, 220, 952, 1010, 28);
+    c.fill();
+    c.restore();
+    if (t.show === "HG") {
+      chip2(c, 1e3, 250, 58, "#b3202a", cream);
+      chip2(c, 1040, 350, 40, "#1c1512", "#f2c230");
+      chip2(c, 70, 1180, 52, "#f2c230", "#1c1512");
+    }
+    const PY = 870;
+    c.fillStyle = S.bg;
+    for (const x of [64, 1016]) {
+      c.beginPath();
+      c.arc(x, PY, 26, 0, 7);
+      c.fill();
+    }
+    c.strokeStyle = "rgba(28,21,18,.35)";
+    c.lineWidth = 3;
+    c.setLineDash([10, 10]);
+    c.beginPath();
+    c.moveTo(110, PY);
+    c.lineTo(970, PY);
+    c.stroke();
+    c.setLineDash([]);
+    const X = 120;
+    c.textAlign = "left";
+    c.fillStyle = S.accent;
+    c.font = '46px "Caveat Brush",cursive';
+    c.fillText("Rooftop Movie Night presents", X, 305);
+    c.fillStyle = ink;
+    fit2(c, S.name, 840, 124, 'S "DM Serif Display",Georgia,serif');
+    c.fillText(S.name, X - 4, 428);
+    c.font = '25px "Courier Prime",monospace';
+    ls("3px");
+    c.fillStyle = "rgba(28,21,18,.8)";
+    c.fillText("TUESDAY 22 DECEMBER · " + S.time.replace("–", "-"), X, 486);
+    c.font = '20px "Courier Prime",monospace';
+    c.fillStyle = "rgba(28,21,18,.6)";
+    c.fillText("TICKET HOLDER", X, 572);
+    ls("0px");
+    c.save();
+    c.translate(850, 690);
+    c.rotate(-0.12);
+    c.strokeStyle = S.accent;
+    c.lineWidth = 5;
+    rr2(c, -130, -78, 260, 156, 18);
+    c.stroke();
+    c.lineWidth = 2;
+    rr2(c, -116, -64, 232, 128, 12);
+    c.stroke();
+    c.fillStyle = S.accent;
+    c.textAlign = "center";
+    c.font = '64px "DM Serif Display",Georgia,serif';
+    c.fillText("Admit", 0, -4);
+    c.fillText("one", 0, 52);
+    c.restore();
+    c.textAlign = "left";
+    c.fillStyle = ink;
+    fit2(c, t.name || "Guest name", 560, 60, 'S "DM Serif Display",Georgia,serif');
+    c.fillText(t.name || "Guest name", X, 640);
+    c.font = '20px "Courier Prime",monospace';
+    ls("3px");
+    c.fillStyle = "rgba(28,21,18,.6)";
+    c.fillText("PAID", X, 712);
+    ls("0px");
+    c.fillStyle = ink;
+    c.font = '34px "DM Serif Display",Georgia,serif';
+    c.fillText(t.price ? fmt(t.price) + " · " + t.pay : "Complimentary", X, 756);
+    c.font = '26px "Caveat Brush",cursive';
+    c.fillStyle = S.accent;
+    c.fillText(t.pop ? "Free popcorn — thanks for the story!" : S.sub, X, 818);
+    const q = qrcode(0, "M");
+    q.addData(t.code);
+    q.make();
+    const n = q.getModuleCount(), qs = 270, qx = X, qy = PY + 44;
+    c.fillStyle = "#fff";
+    rr2(c, qx, qy, qs, qs, 14);
+    c.fill();
+    const m = (qs - 28) / n;
+    c.fillStyle = ink;
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) c.fillRect(qx + 14 + k * m, qy + 14 + r * m, Math.ceil(m), Math.ceil(m));
+    if (t.sample) { c.save(); c.translate(qx + qs / 2, qy + qs / 2); c.rotate(-0.35); c.fillStyle = S.accent; c.fillRect(-170, -32, 340, 64); c.fillStyle = "#fff"; c.textAlign = "center"; c.font = 'bold 40px "Courier Prime",monospace'; c.fillText("PREVIEW", 0, 14); c.restore(); }
+    const RX = 450;
+    c.font = '20px "Courier Prime",monospace';
+    ls("3px");
+    c.fillStyle = "rgba(28,21,18,.6)";
+    c.fillText("ENTRY CODE", RX, PY + 80);
+    c.fillStyle = ink;
+    c.font = 'bold 54px "Courier Prime",monospace';
+    ls("2px");
+    c.fillText(t.sample ? t.show + "-\u2022\u2022\u2022\u2022\u2022" : t.code, RX, PY + 140);
+    ls("0px");
+    c.font = '26px "DM Sans",sans-serif';
+    c.fillStyle = "rgba(28,21,18,.85)";
+    c.fillText("Show this QR at the door. It works once:", RX, PY + 196);
+    c.fillText("copies of a used ticket won’t get in.", RX, PY + 230);
+    c.font = '19px "Courier Prime",monospace';
+    c.fillStyle = "rgba(28,21,18,.65)";
+    c.fillText("Amani Hotel Building, 4th Floor", RX, PY + 290);
+    c.fillText("KG 17 Ave, Kigali" + (t.show === "HG" ? " · 18+ ID needed" : ""), RX, PY + 316);
+    c.fillStyle = "#f2c230";
+    c.font = '40px "Caveat Brush",cursive';
+    c.fillText("Book on WhatsApp, pay with MoMo", 64, 1292);
+    c.textAlign = "right";
+    c.fillStyle = cream;
+    c.font = 'bold 26px "Courier Prime",monospace';
+    c.fillText("+250 791 744 068", 1016, 1290);
+    c.textAlign = "left";
+  };
+
+var st = { show: "HA", qty: 1 };
+var amount = function () { return st.qty === 4 ? 18000 : 5000; };
+function seg(id, key, num) {
+  $(id).addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    st[key] = num ? +b.getAttribute("data-v") : b.getAttribute("data-v");
+    var kids = $(id).children; for (var i = 0; i < kids.length; i++) kids[i].setAttribute("aria-pressed", kids[i] === b);
+    $("#tot").textContent = fmt(amount());
+  });
+}
+seg("#showSeg", "show"); seg("#qtySeg", "qty", true);
+function show(n) { ["#s1", "#s2", "#s3"].forEach(function (s, i) { $(s).hidden = i !== n; }); window.scrollTo(0, 0); }
+var dialStr = "*182*8*1*" + MOMO + "#";
+$("#dialTxt").textContent = dialStr;
+$("#dialBtn").href = "tel:" + dialStr.replace(/#/g, "%23");
+function copy(txt, btn, done) { var ok = function () { btn.textContent = done; }; try { navigator.clipboard.writeText(txt).then(ok, function () { btn.textContent = txt; }); } catch (e) { btn.textContent = txt; } }
+$("#copyCode").addEventListener("click", function () { copy(MOMO, $("#copyCode"), "Code copied"); });
+
+$("#next").addEventListener("click", function () {
+  var nm = $("#nm").value.trim(), ph = $("#ph").value.replace(/[^\d+]/g, "");
+  if (nm.length < 2) { $("#e1").textContent = "Please type your name."; $("#nm").focus(); return; }
+  if (ph.replace(/\D/g, "").length < 9) { $("#e1").textContent = "Please type your MoMo number."; $("#ph").focus(); return; }
+  $("#e1").textContent = ""; $("#amt").textContent = fmt(amount()); show(1);
+});
+$("#back").addEventListener("click", function () { show(0); });
+
+var C = window.FIREBASE_CONFIG || window.firebaseConfig || {};
+var db = null;
+try { firebase.initializeApp(C); db = firebase.firestore(); } catch (e) { $("#boot").hidden = false; $("#boot").textContent = "Ticket sales are offline right now. Please message us on WhatsApp."; }
+
+function rid() { var a = new Uint8Array(20), s = "", A = "abcdefghijkmnpqrstuvwxyz23456789"; crypto.getRandomValues(a); for (var i = 0; i < a.length; i++) s += A[a[i] % A.length]; return s; }
+function mine() { try { return JSON.parse(localStorage.getItem("lwp-orders") || "[]"); } catch (e) { return []; } }
+function remember(o) { try { var m = mine().filter(function (x) { return x.id !== o.id; }); m.unshift(o); localStorage.setItem("lwp-orders", JSON.stringify(m.slice(0, 20))); } catch (e) {} }
+function renderMine() {
+  var m = mine(); $("#mine").hidden = !m.length; var box = $("#mineList"); box.textContent = "";
+  m.forEach(function (o) { var a = document.createElement("a"); a.href = "?o=" + encodeURIComponent(o.id); a.textContent = (SHOWS[o.show] ? SHOWS[o.show].name : "") + " \u00b7 " + o.qty + (o.qty > 1 ? " tickets" : " ticket") + " \u00b7 " + o.name; box.appendChild(a); });
+}
+
+$("#send").addEventListener("click", function () {
+  var tx = $("#tx").value.replace(/\s+/g, "").trim();
+  if (tx.length < 6) { $("#e2").textContent = "Please type the transaction ID from your MoMo text."; $("#tx").focus(); return; }
+  if (!db) return;
+  var id = rid(), btn = $("#send");
+  var doc = { show: st.show, qty: st.qty, amount: amount(), name: $("#nm").value.trim().slice(0, 60), phone: $("#ph").value.replace(/[^\d+]/g, "").slice(0, 16), txid: tx.slice(0, 40), status: "pending", created: firebase.firestore.FieldValue.serverTimestamp() };
+  btn.disabled = true; btn.textContent = "Sending\u2026"; $("#e2").textContent = "";
+  db.collection("orders").doc(id).set(doc).then(function () {
+    remember({ id: id, show: doc.show, qty: doc.qty, name: doc.name });
+    history.replaceState(null, "", "?o=" + id); watch(id);
+  }, function (err) {
+    $("#e2").textContent = "Couldn't send that. Check your internet and try again. (" + (err && err.code || err) + ")";
+  }).then(function () { btn.disabled = false; btn.textContent = "I've paid, get my ticket"; });
+});
+
+var current = null, unsub = null;
+function watch(id) {
+  show(2); $("#waitBox").hidden = false; $("#rejBox").hidden = true; $("#okBox").hidden = true;
+  $("#waitInfo").textContent = "";
+  if (unsub) unsub();
+  unsub = db.collection("orders").doc(id).onSnapshot(function (s) {
+    if (!s.exists) { $("#waitInfo").textContent = "We can't find this order. Check the link, or start a new order."; return; }
+    var o = s.data(); current = o;
+    if (o.status === "approved" && o.tickets && o.tickets.length) showTickets(o);
+    else if (o.status === "rejected") { $("#waitBox").hidden = true; $("#rejBox").hidden = false; }
+    else $("#waitInfo").textContent = "Order for " + o.name + ": " + o.qty + " \u00d7 " + SHOWS[o.show].name + ", " + fmt(o.amount) + ". Transaction ID " + o.txid + ".";
+  }, function () { $("#waitInfo").textContent = "Connection problem. Keep this page open; it will update when you're back online."; });
+}
+var pdfBlob = null;
+function card(t) { var cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350; draw2(cv, t); return cv; }
+function fontsOk() { var f = Promise.all(['124px "DM Serif Display"', '46px "Caveat Brush"', '25px "Courier Prime"', 'bold 25px "Courier Prime"', '26px "DM Sans"'].map(function (x) { return document.fonts.load(x); })).catch(function () {}); return Promise.race([f, new Promise(function (r) { setTimeout(r, 2500); })]); }
+function showTickets(o) {
+  $("#waitBox").hidden = true; $("#okBox").hidden = false;
+  fontsOk().then(function () {
+    var box = $("#tixImgs"); box.textContent = "";
+    var J = window.jspdf && window.jspdf.jsPDF, d = J ? new J({ unit: "px", format: [1080, 1350], hotfixes: ["px_scaling"], compress: true }) : null;
+    o.tickets.forEach(function (t, i) {
+      var cv = card(t), img = document.createElement("img");
+      img.src = cv.toDataURL("image/png"); img.alt = "Ticket " + t.code; box.appendChild(img);
+      if (d) { if (i) d.addPage([1080, 1350]); d.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 1080, 1350); }
+    });
+    pdfBlob = d ? d.output("blob") : null;
+    $("#savePdf").hidden = !pdfBlob;
+  });
+}
+$("#savePdf").addEventListener("click", function () {
+  if (!pdfBlob) return;
+  var name = "LiveWithPassion-ticket" + (current && current.qty > 1 ? "s" : "") + ".pdf";
+  var f; try { f = new File([pdfBlob], name, { type: "application/pdf" }); } catch (e) { f = null; }
+  if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: name }).catch(function () {}); return; }
+  var u = URL.createObjectURL(pdfBlob), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+});
+$("#copyLink").addEventListener("click", function () { copy(location.href, $("#copyLink"), "Link copied"); });
+function restart() { if (unsub) unsub(); unsub = null; history.replaceState(null, "", location.pathname); $("#tx").value = ""; renderMine(); show(0); }
+$("#again").addEventListener("click", restart); $("#again2").addEventListener("click", restart);
+
+var qm = /[?&]o=([a-z0-9]{10,40})/.exec(location.search);
+renderMine();
+if (qm && db) watch(qm[1]);
+})();
+</script>
+</body>
+</html>
